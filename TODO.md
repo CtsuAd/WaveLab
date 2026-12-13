@@ -1,3 +1,3 @@
 # Follow-up
 
-Build and verify API and UI. Document feedback assumptions, training side information and uncertainty. Prepare and audit the two archives.
+Complete report and guide in native Word and PDF, bilingual README, private materials and release checks.

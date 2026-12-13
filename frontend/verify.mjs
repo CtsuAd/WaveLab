@@ -1,0 +1,102 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+
+const base=process.env.WAVELAB_URL||'http://127.0.0.1:8765'
+const browser=await chromium.launch({channel:process.env.WAVELAB_BROWSER||'chrome',headless:true})
+const page=await browser.newPage({viewport:{width:1366,height:768},acceptDownloads:true})
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('console',m=>{if(m.type()==='error'||m.type()==='warning') errors.push(m.text())})
+page.setDefaultTimeout(10000)
+const el=selector=>page.locator(selector)
+const click=async name=>page.getByRole('button',{name,exact:true}).first().click()
+const ready=async()=>{await el('.results[aria-busy=false] .metrics').waitFor();await page.waitForTimeout(240)}
+const shot=async (name,fullPage=false)=>{
+  await page.mouse.move(0,0)
+  await page.waitForTimeout(210)
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'page overflow '+name)
+  await page.screenshot({path:'../screenshots/'+name+'.png',fullPage})
+}
+const download=async (name,suffix)=>{
+  const event=page.waitForEvent('download')
+  await click(name)
+  const d=await event
+  assert(d.suggestedFilename().endsWith(suffix))
+  assert.equal(await d.failure(),null)
+}
+try{
+  await mkdir('../screenshots',{recursive:true})
+  await page.goto(base)
+  await ready()
+  await shot('signal-1366')
+  assert.equal(await el('.chart').count(),7)
+  await download('Export CSV','.csv')
+  await download('Export PNG','.png')
+  await click('Expand / collapse')
+  await el('.enlarged').waitFor()
+  await page.keyboard.press('Escape')
+  await el('.constellation .canvas').hover()
+  await page.keyboard.down('Control')
+  await page.mouse.wheel(0,-120)
+  await page.keyboard.up('Control')
+  await click('Reset zoom')
+  await click('RX')
+  await click('Compare')
+  await click('QPSK')
+  await el('#channel').selectOption('Rician')
+  await el('#k_db').fill('3')
+  await el('#n').fill('12')
+  assert(!await el('#n').evaluate(n=>n.checkValidity()))
+  await el('#n').fill('2000')
+  await click('Run simulation');await ready()
+  assert((await el('tbody').innerText()).includes('QPSK'))
+  await click('Raw')
+  await click('End comparison')
+  await click('Reset');await ready()
+  assert.equal(await el('#n').inputValue(),'32000')
+  await page.setViewportSize({width:1920,height:1080})
+  await shot('signal-1920')
+  await shot('signal-full',true)
+  await click('OFDM Lab');await ready()
+  await el('#fft').selectOption('128');await el('#cp').fill('12')
+  await click('Run simulation');await ready()
+  await click('Raw');await click('EQ')
+  await shot('ofdm',true)
+  await page.setViewportSize({width:1440,height:950})
+  await click('Adaptive');await ready()
+  await el('#delay').fill('1')
+  await click('Run simulation');await ready()
+  assert.equal(await el('tbody tr').count(),7)
+  await shot('adaptive',true)
+  await click('Experiments')
+  for(let i=0;i<6;i++){
+    await el('.studies button').nth(i).click()
+    await el('.study img').evaluate(im=>im.decode())
+    assert(await el('.study img').evaluate(im=>im.naturalWidth>900))
+  }
+  await shot('experiments')
+  await click('Theory')
+  assert.equal(await el('.katex').count(),6)
+  await click('中文')
+  await click('信号实验室');await ready()
+  await page.setViewportSize({width:1093,height:615})
+  await shot('signal-zoom',true)
+  await page.setViewportSize({width:390,height:844})
+  await shot('mobile',true)
+  await click('EN')
+  // Simulate a controlled API rejection after checking the real engine.
+
+  await page.route('**/api/run',async route=>{
+    await new Promise(resolve=>setTimeout(resolve,500))
+    await route.fulfill({status:200,contentType:'application/json',body:'invalid response'})
+  })
+  await click('Run simulation')
+  await el('progress').waitFor()
+  await el('[role=alert]').waitFor()
+  await page.unroute('**/api/run')
+  await click('Run simulation');await ready()
+  assert.equal(await el('[role=alert]').count(),0)
+  assert.deepEqual(errors,[])
+  console.log('Passed · signal, OFDM, adaptive, 6 studies, theory, locale, validation, reset, comparison, PNG, CSV and 5 viewport sizes. No console errors or warnings.')
+}finally{console.log(errors);await browser.close()}
