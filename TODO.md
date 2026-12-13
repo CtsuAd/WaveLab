@@ -1,6 +1,3 @@
-# Remaining
+# Follow-up
 
-- Kernel and tests
-- Six studies
-- Browser lab
-- Documentation, verification and archives
+Next implement and run the six protocols, integrate the UI, then prepare documentation and audit releases.
