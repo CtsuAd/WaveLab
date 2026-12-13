@@ -1,0 +1,16 @@
+{
+  "full": {"repeats": 10, "symbols": 100000, "ofdm_blocks": 1200, "slots": 1600, "width": 64},
+  "quick": {"repeats": 3, "symbols": 5000, "ofdm_blocks": 80, "slots": 160, "width": 16},
+  "seed": 20261213,
+  "eb_grid_db": [-2,0,2,4,6,8,10,12,14,16,18],
+  "es_grid_db": [6,9,12,15,18,21,24],
+  "rician_k_db": 6,
+  "fft": 64,
+  "prefixes": [0,2,4,6,8,10,12,16,24,32],
+  "ofdm_es_db": [24, "noiseless"],
+  "targets": [0.01, 0.001],
+  "mean_db": [6,10,14,18,22,26],
+  "robust_mean_db": 18,
+  "sigma_db": [0,1,2,4],
+  "delay_slots": [0,1,3,6]
+}

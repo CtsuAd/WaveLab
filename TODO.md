@@ -1,3 +1,3 @@
 # Follow-up
 
-Next implement and run the six protocols, integrate the UI, then prepare documentation and audit releases.
+Build and verify API and UI. Document feedback assumptions, training side information and uncertainty. Prepare and audit the two archives.
