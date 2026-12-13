@@ -13,3 +13,7 @@ Both quick and full protocols ran. Six full studies include 4,330 rows and ten r
 ## Phase 3
 
 27 Python tests passed. Production UI built. Chrome verified all workspaces, bilingual controls, loading and recovery, CSV/PNG, zoom and comparison at five viewport sizes. No console warnings or errors. Windows startup probe returned UI and health. The build emits a non-blocking large JS chunk advisory.
+
+## Phase 4
+
+Delivered English and Chinese README files, a Windows guide, an English report and a Chinese study guide. Both Word/PDF pairs rendered to ten pages each. Private application and interview material is local only. All 33 tests passed on CPython 3.12.14 and 3.14.5. All 1,299 quick records agreed between versions. Full experiments and verified browser screenshots are preserved. See docs/Verification.md.
