@@ -1,3 +1,5 @@
 # Follow-up
 
-No required implementation remains. Validate release CRC and privacy with scripts/release.py after any new commit. The code assumes ideal receiver CSI and nominal bandwidth. Follow-up research could add pilot estimation, a minimum service fraction and distribution-shift tests. No publishing or licensing action has been taken.
+Use the [browser checks](docs/Browser.md) after a deployment. The Windows launcher, six Python studies and static browser simulation are maintained together.
+
+Possible future research includes pilot-based estimation, service constraints and distribution-shift tests. No project license has been selected.

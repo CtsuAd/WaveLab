@@ -11,7 +11,7 @@ export function Controls({p,change,run,busy,dirty}:{p:Params,change:(p:Params)=>
     setInvalid(false);change(updated)
   }
   const range=(key:keyof Params,name:string,min:number,max:number,unit='',step=1)=>
-    <div className="field"><label htmlFor={key}>{name}<output>{p[key]} {unit}</output></label>
+    <div className="field"><label htmlFor={key}>{name}<output>{p[key]} {p[key]===1&&unit==='slots'?'slot':unit}</output></label>
     <input type="range" id={key} min={min} max={max} value={p[key]} step={step}
       style={{background:'linear-gradient(to right,var(--cyan) '+(Number(p[key])-min)*100/(max-min)+'%,#314054 0%)'}}
       onChange={e=>edit(key,+e.target.value)}/>

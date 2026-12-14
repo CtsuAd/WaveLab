@@ -21,6 +21,10 @@ Checked CSS viewports were 1366 × 768, 1920 × 1080, 1440 × 950, 1093 × 615 a
 
 The Word layout engine exported two ten-page PDFs. The English report contains 32 native equations, the Chinese guide contains 30. All pages were visually reviewed. The Word archives and rendered font lists were checked for unwanted Japanese typefaces. The Chinese guide uses Microsoft YaHei and Cambria Math.
 
+## Browser release · 14 December 2026
+
+The [static version](Browser.md) passed a separate 33-case comparison with the original API. In local Chrome tests, the Pages build ran at a project subpath without Python API requests. Checks covered desktop and mobile sizing, parameter changes, plots, bilingual navigation, downloads and all six archived studies. The desktop application also passed its browser regression suite. The browser and desktop builds now load the theory library on demand.
+
 ## Scope
 
-The tests do not establish RF hardware accuracy or cross-browser equivalence. This is an offline educational simulator. No external deployment, repository publishing, project licensing or human replication took place.
+The tests do not establish RF hardware accuracy or cross-browser equivalence. This is an offline educational simulator. The initial release was local. The browser version and repository are published separately. There is no project license or independent human replication claim.

@@ -1,12 +1,14 @@
 # WaveLab 交互式数字通信仿真与自适应调制研究平台
 
-[English](README.md) · [Windows 启动指南](docs/Windows启动说明.md) · [中文学习手册](docs/WaveLab_Guide.pdf) · [可编辑手册](docs/WaveLab_Guide.docx) · [英文报告](docs/WaveLab_Report.pdf) · [可编辑报告](docs/WaveLab_Report.docx)
+[**直接打开 WaveLab 网页版 ↗**](https://ctsuad.github.io/WaveLab/) · [在线使用](docs/在线使用.md) · [English](README.md) · [Windows 启动指南](docs/Windows启动说明.md) · [中文学习手册](docs/WaveLab_Guide.pdf) · [可编辑手册](docs/WaveLab_Guide.docx) · [英文报告](docs/WaveLab_Report.pdf) · [可编辑报告](docs/WaveLab_Report.docx)
 
-一个发射机只知道过去的信道质量时，能否在控制误码率的同时提高频谱效率？WaveLab 用同一套 Python 计算函数驱动交互界面与六组实验，让你从一个星座点的误判一直追踪到整条链路的可靠性。
+一个发射机只知道过去的信道质量时，能否在控制误码率的同时提高频谱效率？WaveLab 提供直接在浏览器中计算的在线版和基于 Python 的 Windows 版。两版都可以调整参数，观察误码、频谱和自适应策略的变化。六组正式实验由 Python 生成。
 
-![16-QAM 仿真实际界面](screenshots/signal-1366.png)
+[![点击进入 16-QAM 实验室](screenshots/browser.png)](https://ctsuad.github.io/WaveLab/)
 
-## 安装与第一次运行
+## 在线体验与本地运行
+
+从[个人主页](https://ctsuad.github.io/#wavelab)点击 WaveLab 标题或 **Open the signal lab**，即可直接使用。在线版无需安装软件，仿真在当前浏览器的后台线程中运行。右上角可以切换中文。如需离线使用和批量复现，按下方步骤运行本地版。
 
 Windows 下解压整个目录，双击 **Start_WaveLab.cmd**。新副本推荐 64 位 Python 3.12，首次需要联网安装锁定依赖，之后核心功能离线可用。浏览器自动打开本机地址，右上角切换中文。在启动窗口按 Ctrl+C 关闭服务。无需显卡、账户、数据库或全局 Node 环境。
 
@@ -71,4 +73,4 @@ $$
 
 理论参考包括 [Tse 与 Viswanath 教材](https://web.stanford.edu/~dntse/wireless_book.html)、[Goldsmith 与 Chua 论文](https://doi.org/10.1109/26.634685)、[MathWorks 误码率公式](https://www.mathworks.com/help/comm/ug/analytical-expressions-used-in-berawgn-function-and-bit-error-rate-analysis-app.html)和 [NIST 二项分布资料](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm)。
 
-项目需求由使用者提供。Codex 完成首版软件、实验运行、自动化测试与文档，另有独立 AI 数值复核。尚无使用者独立复验记录。技术报告未发表、未经同行评审。项目未发布到外部平台，尚未选择开源许可证。
+项目需求由使用者提供。Codex 完成首版软件、实验运行、自动化测试与文档，另有独立 AI 数值复核。尚无使用者独立复验记录。技术报告未发表、未经同行评审。GitHub 的 main 分支保存源码与研究结果，gh-pages 分支提供在线实验室。尚未选择开源许可证。

@@ -17,3 +17,7 @@ Both quick and full protocols ran. Six full studies include 4,330 rows and ten r
 ## Phase 4
 
 Delivered English and Chinese README files, a Windows guide, an English report and a Chinese study guide. Both Word/PDF pairs rendered to ten pages each. Private application and interview material is local only. All 33 tests passed on CPython 3.12.14 and 3.14.5. All 1,299 quick records agreed between versions. Full experiments and verified browser screenshots are preserved. See docs/Verification.md.
+
+## Browser release · 2026-12-14
+
+The owner requested public GitHub and Pages delivery following EchoFree. Added a standalone Web Worker, numerical comparisons, subpath-aware assets and mobile navigation. The two builds passed local Chrome checks. The original report, formal experimental data, private study materials and Windows functionality are preserved.

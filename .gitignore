@@ -2,6 +2,7 @@
 __pycache__/
 .pytest_cache/
 node_modules/
+frontend/pages/
 private_materials/
 *.pyc
 PROJECT_BRIEF.md

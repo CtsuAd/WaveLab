@@ -85,8 +85,8 @@ export function Adaptive({r}:{r:Run}){
     <Chart title={t('Rate selection','速率选择')} x={{name:t('Slot','时隙'),max:Math.min(150,r.params.n-1)}} y={{name:t('Bits / symbol','比特 / 符号'),interval:1}}
       series={['Grid','Exact','Histogram'].map((key,i)=>line(key,xy(h[key]),[orange,aqua,purple][i],{step:'end'}))}/>
   </div>
-  <section className="panel table"><div className="panel-head"><h3>{t('Strategy comparison','策略比较')}</h3><span className="faded">{t('Top metrics show Exact','顶部指标对应 Exact')}</span></div>
-    <div className="scroll"><table><thead><tr>{[t('Policy','策略'),'BER',t('Gross','频谱效率'),t('Effective','有效效率'),t('Compliant','合规效率'),t('Violation','违反率'),t('Outage','中断率'),t('Switching','切换率')].map(k=><th key={k}>{k}</th>)}</tr></thead>
+  <section className="panel table strategies"><div className="panel-head"><h3>{t('Strategy comparison','策略比较')}</h3><span className="faded">{t('Top metrics show Exact','顶部指标对应 Exact')}</span></div>
+    <div className="scroll" tabIndex={0} role="region" aria-label={t('Scroll to compare strategy metrics','左右滚动比较各策略指标')}><table><thead><tr>{[t('Policy','策略'),'BER',t('Gross','频谱效率'),t('Effective','有效效率'),t('Compliant','合规效率'),t('Violation','违反率'),t('Outage','中断率'),t('Switching','切换率')].map(k=><th key={k}>{k}</th>)}</tr></thead>
     <tbody>{r.policies.map(z=><tr className={z.policy==='Exact'?'focus':''} key={z.policy}>
       <td>{z.policy}</td><td>{rate(z.ber)}</td><td>{z.efficiency.toFixed(3)}</td><td>{z.effective.toFixed(3)}</td><td>{z.compliant.toFixed(3)}</td>
       <td>{pct(z.violation)}</td><td>{pct(z.outage)}</td><td>{pct(z.switches)}</td></tr>)}</tbody></table></div>

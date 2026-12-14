@@ -15,10 +15,10 @@ export function Library(){
     [t('Imperfect feedback','非理想反馈'),t('Violation among active slots at 18 dB. Each panel varies one impairment, holding the other at zero.','18 dB 下发送时隙中的违反率。每幅图单独改变一项误差，另一项为零。')]
   ]
   return <div className="workspace"><aside className="panel studies">{topics.map(([v],i)=><button className={id===i+1?'chosen':''} key={v} onClick={()=>set(i+1)}><b>0{i+1}</b>{v}</button>)}
-    <a href="/results/manifest.json" target="_blank">{t('Run manifest','运行记录')}<ArrowUpRight/></a></aside>
+    <a href="./results/manifest.json" target="_blank" rel="noopener">{t('Run manifest','运行记录')}<ArrowUpRight/></a></aside>
     <section className="panel study"><h2>{topics[id-1][0]}</h2>
-    <p>{topics[id-1][1]}</p><img src={'/results/figures/e'+id+'.png'} alt={topics[id-1][0]}/>
-    <div className="actions">{['data','summaries','figures'].map((s,i)=><a className="button" key={s} download href={'/results/'+s+'/e'+id+(i===2?'.png':'.csv')}><Download/>{[t('Raw CSV','原始 CSV'),t('Summary CSV','汇总 CSV'),t('Figure PNG','图表 PNG')][i]}</a>)}</div>
+    <p>{topics[id-1][1]}</p><img src={'./results/figures/e'+id+'.png'} alt={topics[id-1][0]}/>
+    <div className="actions">{['data','summaries','figures'].map((s,i)=><a className="button" key={s} download href={'./results/'+s+'/e'+id+(i===2?'.png':'.csv')}><Download/>{[t('Raw CSV','原始 CSV'),t('Summary CSV','汇总 CSV'),t('Figure PNG','图表 PNG')][i]}</a>)}</div>
     <p>{t('Full protocol · 10 independent repeats per setting. Summary CSV includes 95% interval half-widths.','完整实验 · 每种配置独立重复 10 次。汇总 CSV 包含 95% 置信区间半宽。')}</p></section></div>
 }
 export function Theory(){

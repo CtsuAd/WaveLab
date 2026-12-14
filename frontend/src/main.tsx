@@ -1,26 +1,37 @@
-import {useEffect,useState} from 'react'
+import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Activity,Layers3,FlaskConical,BookOpen,GitFork,Download,Columns2,X,Languages,LoaderCircle,Check,Pin} from 'lucide-react'
+import {Activity,Layers3,FlaskConical,BookOpen,GitFork,Download,Columns2,X,Languages,LoaderCircle,Check,Pin,Github} from 'lucide-react'
 import {Chinese,useText,Page,Params,Run,defaults,download,rate,modes,pct} from './model'
-import {Library,Theory} from './Library'
+import {inBrowser,run} from './engine'
 import {Controls} from './Controls'
 import {Adaptive,Signals,Metrics,RunInfo} from './Results'
 import './style.css'
+
+const Library=lazy(()=>import('./Library').then(m=>({default:m.Library})))
+const Theory=lazy(()=>import('./Library').then(m=>({default:m.Theory})))
 
 function LabView({lab,online}:{lab:Params['lab'],online:(v:boolean)=>void}){
   const t=useText()
   const [p,set]=useState(defaults(lab)),[r,result]=useState<Run>(),[pin,save]=useState<Run>()
   const [busy,working]=useState(false),[err,error]=useState('')
+  const current=useRef<AbortController|null>(null)
   const send=async (q:Params)=>{
+    current.current?.abort()
+    const controller=new AbortController()
+    current.current=controller
     working(true);error('')
     try{
-      const resp=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)})
-      if(!resp.ok){const e=await resp.json();throw new Error(e.detail?.[0]?.msg||String(resp.status))}
-      result(await resp.json());online(true)
-    }catch(e){error(e instanceof TypeError?t('Cannot reach the local engine. Restart WaveLab and try again.','无法连接本地引擎，请重启 WaveLab 后重试。'):String(e));if(e instanceof TypeError)online(false)}
-    finally{working(false)}
+      const data=await run(q,controller.signal)
+      if(controller.signal.aborted)return
+      result(data);online(true)
+    }catch(e){
+      if(controller.signal.aborted)return
+      if(inBrowser) error(t('Could not start the simulator. Reload the page and try again.','浏览器计算模块启动失败，请刷新页面重试。'))
+      else error(e instanceof TypeError?t('Cannot reach the local engine. Restart WaveLab and try again.','无法连接本地引擎，请重启 WaveLab 后重试。'):String(e))
+      online(false)
+    }finally{if(!controller.signal.aborted)working(false)}
   }
-  useEffect(()=>{send(p)},[])
+  useEffect(()=>{send(p);return ()=>current.current?.abort()},[])
   const dirty=!!r&&Object.keys(p).some(k=>p[k as keyof Params]!==r.params[k as keyof Params])
   const title=lab==='signal'?t('Signal playground','信号实验室'):lab==='ofdm'?t('OFDM lab','OFDM 实验室'):t('Adaptive modulation','自适应调制')
   return <>
@@ -46,15 +57,18 @@ function LabView({lab,online}:{lab:Params['lab'],online:(v:boolean)=>void}){
 function App({toggle}:{toggle:()=>void}){
   const t=useText(),[online,status]=useState<boolean>(),[page,select]=useState<Page>('signal')
   const pages=[['signal',Activity,t('Signal Lab','信号实验室')],['ofdm',Layers3,t('OFDM Lab','OFDM 实验室')],['adaptive',GitFork,t('Adaptive','自适应')],['studies',FlaskConical,t('Experiments','实验中心')],['theory',BookOpen,t('Theory','原理')]] as const
-  return <><header><div className="top"><div className="brand"><img src="/mark.svg"/>WaveLab</div>
-    <nav>{pages.map(([key,Icon,name])=><button key={key} className={key===page?'active':''} onClick={()=>select(key)}><Icon/>{name}</button>)}</nav>
-    <div className={'engine '+(online?'online':'')}><i/>{online===undefined?t('Connecting','连接中'):online?t('Engine online','引擎在线'):t('Offline','离线')}</div>
+  const short:Record<Page,string>={signal:t('Signal','信号'),ofdm:'OFDM',adaptive:t('Adaptive','自适应'),studies:t('Studies','实验'),theory:t('Theory','原理')}
+  return <><header><div className="top"><div className="brand"><img src="./mark.svg" alt=""/>WaveLab</div>
+    <nav>{pages.map(([key,Icon,name])=><button key={key} aria-label={name} aria-current={key===page?'page':undefined} className={key===page?'active':''} onClick={()=>select(key)}><Icon/><span>{name}</span><span className="condensed">{short[key]}</span></button>)}</nav>
+    <div className={'engine '+(online?'online':'')}><i/>{online===undefined?t('Connecting','连接中'):online?(inBrowser?t('In browser','浏览器计算'):t('Engine online','引擎在线')):t('Offline','离线')}</div>
+    {inBrowser&&<a className="source" href="https://github.com/CtsuAd/WaveLab" aria-label={t('Source on GitHub','GitHub 源码')} title={t('Source on GitHub','GitHub 源码')}><Github/></a>}
     <button className="lang" onClick={toggle}><Languages/>{t('中文','EN')}</button></div></header>
-    <main>{page==='studies'?<><div className="heading"><h1>{t('Experiment center','实验中心')}</h1></div><Library/></>:page==='theory'?<><div className="heading"><h1>{t('Theory & assumptions','原理与假设')}</h1></div><Theory/></>:<LabView key={page} lab={page} online={status}/>}</main></>
+    <main><Suspense fallback={<progress aria-label="Loading"/>}>{page==='studies'?<><div className="heading"><h1>{t('Experiment center','实验中心')}</h1></div><Library/></>:page==='theory'?<><div className="heading"><h1>{t('Theory & assumptions','原理与假设')}</h1></div><Theory/></>:<LabView key={page} lab={page} online={status}/>}</Suspense></main></>
 }
+const languageKey=inBrowser?'wavelab-language':'language'
 function Root(){
-  const [zh,set]=useState(localStorage.getItem('language')==='zh')
-  useEffect(()=>{document.documentElement.lang=zh?'zh-CN':'en';localStorage.setItem('language',zh?'zh':'en')},[zh])
+  const [zh,set]=useState(()=>{try{return localStorage.getItem(languageKey)==='zh'}catch{return false}})
+  useEffect(()=>{document.documentElement.lang=zh?'zh-CN':'en';try{localStorage.setItem(languageKey,zh?'zh':'en')}catch{/* storage can be disabled */}},[zh])
   return <Chinese.Provider value={zh}><App toggle={()=>set(!zh)}/></Chinese.Provider>
 }
 createRoot(document.getElementById('root')!).render(<Root/>)

@@ -2,17 +2,19 @@
 
 **Interactive digital communication simulation and adaptive modulation analysis**
 
-[中文说明](README_CN.md) · [Technical report](docs/WaveLab_Report.pdf) · [Editable report](docs/WaveLab_Report.docx) · [Study guide in Chinese](docs/WaveLab_Guide.pdf) · [Experiment records](results/README.md)
+[**Open WaveLab in your browser ↗**](https://ctsuad.github.io/WaveLab/) · [中文说明](README_CN.md) · [Technical report](docs/WaveLab_Report.pdf) · [Editable report](docs/WaveLab_Report.docx) · [Study guide in Chinese](docs/WaveLab_Guide.pdf) · [Experiment records](results/README.md)
+
+Try it without installing anything. Open the lab, pin the default 16-QAM run with **Compare**, lower the symbol SNR from 18 to 8 dB, then select **Run simulation**. For a second experiment, open **Adaptive** and change the feedback delay from zero to one slot.
 
 WaveLab connects an interactive complex-baseband simulator to six reproducible experiments. Its central question is how much spectral efficiency an adaptive link can sustain at a target bit error rate when the transmitter has imperfect channel information.
 
 At a mean symbol SNR of 18 dB and a BER target of 0.001, precise thresholds delivered **2.856 bit/s/Hz** with current feedback. One slot of delay pushed mean BER above the target. A fitted risk table reduced errors but stayed silent in **38.73%** of slots. These results come from the paired Rayleigh protocols below.
 
-![Signal Lab with 16-QAM in additive white Gaussian noise](screenshots/signal-1366.png)
+[![Try the interactive 16-QAM signal lab](screenshots/browser.png)](https://ctsuad.github.io/WaveLab/)
 
 ## Motivation and features
 
-A receiver may recover most bits correctly and still violate an application's reliability requirement. WaveLab exposes the bits, decisions and selection rules behind each aggregate. The browser runs against a local Python process. Core operation requires no GPU, account, cloud service or external API.
+A receiver may recover most bits correctly and still violate an application's reliability requirement. WaveLab exposes the bits, decisions and selection rules behind each aggregate. The [web app](docs/Browser.md) computes in a Web Worker. The Windows application uses a local Python process. Core operation requires no GPU, account, cloud service or external API.
 
 | Workspace | What to inspect |
 | --- | --- |
@@ -26,7 +28,7 @@ Pin a result with **Compare**, change the input, then run again. Hover for value
 
 [OFDM screenshot](screenshots/ofdm.png) · [Adaptive screenshot](screenshots/adaptive.png) · [Experiment browser](screenshots/experiments.png) · [1920 × 1080](screenshots/signal-1920.png)
 
-## Installation and quick start
+## Local installation and quick start
 
 On Windows use 64-bit Python 3.12 or 3.14. Extract the whole project and double-click **Start_WaveLab.cmd**. The launcher creates a local virtual environment if needed, installs pinned dependencies on first use and opens the loopback address printed in the console. Installation requires network access. Afterwards the prebuilt UI and numerical engine run offline. Stop the server with Ctrl+C in the launcher window.
 
@@ -45,6 +47,7 @@ The default URL is [127.0.0.1:8765](http://127.0.0.1:8765). A busy port triggers
 | Path | Responsibility |
 | --- | --- |
 | [wavelab](wavelab) | Stateless NumPy/SciPy kernels, map and slice, exact risk, channels, OFDM, adaptive policies and metrics |
+| [Browser simulation](frontend/src/simulation) | Seeded TypeScript implementation for static hosting with cross-runtime tests |
 | [backend](backend/app.py) | Validated FastAPI requests, bounded chart previews, same-origin static delivery |
 | [frontend](frontend/src) | React, TypeScript, Vite, ECharts and KaTeX. Prebuilt assets live in frontend/dist |
 | [experiments](experiments) | Batch runner, aggregation, numerical checks and figure regeneration |
@@ -52,7 +55,7 @@ The default URL is [127.0.0.1:8765](http://127.0.0.1:8765). A busy port triggers
 | [results](results) | Raw CSV, summaries, PNG and measured runtime manifest |
 | [tests](tests) | Exhaustive mappings, distribution checks, interval integration, channel timing and API behavior |
 
-The API exposes `GET /api/health` and `POST /api/run`. A minimal request body is `{"lab":"signal","k":4,"db":18,"n":32000,"seed":42}`. For OFDM set the lab to `ofdm`, use at most 2,000 blocks and select AWGN or Multipath. Adaptive uses the Rayleigh channel and at most 5,000 slots. See [the request schema](backend/app.py).
+The desktop API exposes `GET /api/health` and `POST /api/run`. A minimal request body is `{"lab":"signal","k":4,"db":18,"n":32000,"seed":42}`. For OFDM set the lab to `ofdm`, use at most 2,000 blocks and select AWGN or Multipath. Adaptive uses the Rayleigh channel and at most 5,000 slots. See [the request schema](backend/app.py).
 
 ## Mathematical background
 
@@ -95,7 +98,7 @@ Each study uses ten independent repeats. Rates are unweighted means of the defin
 
 Quick writes to results/quick. Full replaces the saved records, summary files, figures and manifest. Make a copy before changing the protocol. Plotting reads saved summaries without simulating again. [The manifest](results/manifest.json) records package versions, deterministic seeds and elapsed times. See [the statistical conventions](results/README.md) for missing values, limited error counts and zero-event bounds.
 
-Only frontend development and browser tests need Node.js and Chrome. The release was built with Node 24. To use installed Edge set the environment variable WAVELAB_BROWSER to msedge.
+[Build and verify the GitHub Pages edition](docs/Browser.md) for a standalone, browser-only deployment. Frontend development and browser tests use Node.js and Chrome. The release was built with Node 24. To use installed Edge set the environment variable WAVELAB_BROWSER to msedge.
 
 ```powershell
 npm.cmd ci --prefix frontend
@@ -119,4 +122,4 @@ This is a discrete-time model without physical measurements, channel coding, syn
 
 ## AI assistance disclosure and project status
 
-The project owner supplied the requirements. Codex implemented the initial software, ran the numerical and browser checks, conducted the experiments and drafted the documentation. A separate AI reviewer checked the numerical assumptions. The report is an unpublished project study. Independent human replication remains open. No project license has been selected and no external deployment is included.
+The project owner supplied the requirements. Codex implemented the initial software, ran the numerical and browser checks, conducted the experiments and drafted the documentation. A separate AI reviewer checked the numerical assumptions. The report is an unpublished project study. Independent human replication remains open. The public main branch contains the research project. The gh-pages branch serves the browser application. No project license has been selected.
