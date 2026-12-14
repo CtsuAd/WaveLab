@@ -25,6 +25,12 @@ The Word layout engine exported two ten-page PDFs. The English report contains 3
 
 The [static version](Browser.md) passed a separate 33-case comparison with the original API. In local Chrome tests, the Pages build ran at a project subpath without Python API requests. Checks covered desktop and mobile sizing, parameter changes, plots, bilingual navigation, downloads and all six archived studies. The desktop application also passed its browser regression suite. The browser and desktop builds now load the theory library on demand.
 
+### Public links
+
+On 14 December 2026 the [public lab](https://ctsuad.github.io/WaveLab/) served all 87 files from [the deployed build](https://github.com/CtsuAd/WaveLab/tree/7437b3fb6d6452f2f1326043a791dfa7ee8375af) with identical bytes. The [portfolio](https://ctsuad.github.io/#wavelab) HTML matched [its published commit](https://github.com/CtsuAd/ctsuad.github.io/commit/9016d25f760d26d70c27a9fbb80af1bc72db0e46).
+
+Chrome checked the portfolio chart at eight viewport widths from 320 to 1440 CSS pixels. At 390 and 1440 pixels both the title and **Open the signal lab** opened a working simulation with seven policies in the Adaptive tab. A separate touch emulation followed **Projects** to the WaveLab title, changed the symbol SNR, recomputed the bit error rate and switched to Chinese. The live lab passed the interaction and download checks without console errors or warnings. Chrome also requested an implicit favicon from the portfolio root. The host returned HTTP 404 for that icon. The portfolio check reports it separately and still fails on missing lab assets.
+
 ## Scope
 
 The tests do not establish RF hardware accuracy or cross-browser equivalence. This is an offline educational simulator. The initial release was local. The browser version and repository are published separately. There is no project license or independent human replication claim.

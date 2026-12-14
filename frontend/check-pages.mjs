@@ -47,8 +47,19 @@ try {
       const page=await browser.newPage()
       page.setDefaultTimeout(live?45000:12500)
       const errors=[]
+      const notices=new Set()
+      const record=(url,message)=>{
+        // Chromium probes the host's implicit icon even when the portfolio
+        // declares none. Keep that diagnostic separate from lab resources.
+        if (live && url===root+'favicon.ico' && /\b404\b/.test(message)) {
+          notices.add('Portfolio only: HTTP 404 for '+url)
+          return
+        }
+        errors.push(url+' '+message)
+      }
       page.on('pageerror',e=>errors.push(e.message))
-      page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+      page.on('console',m=>{if(m.type()==='error')record(m.location().url,m.text())})
+      page.on('response',r=>{if(r.status()>=400)record(r.url(),'HTTP '+r.status())})
       if (!live) {
         // Verify the actual href before redirecting the click to a local mirror.
         await page.route(site, route=>route.fulfill({status:302,headers:{location:base+'WaveLab/'}}))
@@ -61,7 +72,8 @@ try {
         await page.evaluate(()=>window.scrollTo({top:document.querySelector('#wavelab').offsetTop-24,behavior:'instant'}))
         const entry=focus.getByRole('link',{name:'Open the signal lab',exact:false})
         assert.equal(await entry.getAttribute('href'),site)
-        assert.equal(await focus.locator('h2 a').getAttribute('href'),site)
+        const title=focus.locator('h2 a')
+        assert.equal(await title.getAttribute('href'),site)
         assert.equal(await focus.getByRole('link',{name:/Source/}).getAttribute('href'),repo)
         assert.equal(await page.locator('#echofree figure a').getAttribute('href'),root+'EchoFree/')
         assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'portfolio overflow '+width)
@@ -71,18 +83,22 @@ try {
         assert.match(await focus.locator('#plot').innerText(),/0\.3716%/)
         if ([390,1440].includes(width)) {
           await page.screenshot({path:join(logDir,'portfolio-'+width+'.png')})
-          await entry.click()
-          await page.waitForURL(base+'WaveLab/')
-          await page.locator('.metrics').waitFor()
-          assert.equal(await page.locator('.metrics strong').first().innerText(),'1.33e-4')
-          await page.getByRole('button',{name:'Adaptive',exact:true}).click()
-          await page.locator('tbody tr.focus').waitFor()
-          assert.equal(await page.locator('tbody tr').count(),7)
-          await page.goto(base+'#wavelab',{waitUntil:'load'})
+          for (const link of [title,entry]) {
+            await link.click()
+            await page.waitForURL(base+'WaveLab/')
+            await page.locator('.results[aria-busy=false] .metrics').waitFor()
+            assert.equal(await page.locator('.metrics strong').first().innerText(),'1.33e-4')
+            assert.equal(await page.locator('.source').getAttribute('href'),repo)
+            await page.getByRole('button',{name:'Adaptive',exact:true}).click()
+            await page.locator('tbody tr.focus').waitFor()
+            assert.equal(await page.locator('tbody tr').count(),7)
+            await page.goto(base+'#wavelab',{waitUntil:'load'})
+          }
         }
       }
+      for (const notice of notices) console.warn(notice)
       assert.deepEqual(errors,[])
-      console.log('Portfolio links, chart switching and 8 widths passed. Actual lab visits at 390 and 1440 px.')
+      console.log('Portfolio links, chart switching and 8 widths passed. Launched the lab via both title and link at 390 and 1440 px.')
     } finally { await browser.close() }
   }
   await import('./verify.mjs')

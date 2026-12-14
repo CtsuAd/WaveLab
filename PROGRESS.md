@@ -21,3 +21,5 @@ Delivered English and Chinese README files, a Windows guide, an English report a
 ## Browser release · 2026-12-14
 
 The owner requested public GitHub and Pages delivery following EchoFree. Added a standalone Web Worker, numerical comparisons, subpath-aware assets and mobile navigation. The two builds passed local Chrome checks. The original report, formal experimental data, private study materials and Windows functionality are preserved.
+
+GitHub Pages deployed the [lab](https://github.com/CtsuAd/WaveLab/actions/runs/49261763320) and [portfolio](https://github.com/CtsuAd/ctsuad.github.io/actions/runs/49262009745) successfully. All 87 deployed lab files matched the build byte for byte. Chrome launched the lab through each of the two portfolio links at 390 and 1440 CSS pixels. See [verification](docs/Verification.md) for the test scope and host icon notice.
